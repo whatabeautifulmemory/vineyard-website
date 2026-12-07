@@ -672,7 +672,7 @@
 		#id_install .more > summary:hover { color: #d8ccff; }
 		#id_install .more .cmd { margin-top: 0.4rem; }
 
-		/* The pane's one notice. Amber, matching the beta tag — an unsigned build's refusal is
+		/* The pane's one notice. Amber, matching the install notice — an unsigned build's refusal is
 		   the single most common reason a download never becomes a running app, so it is not a
 		   footnote. One per pane: two stacked boxes read as one long one, and neither got read. */
 		#id_install .warn {
@@ -733,33 +733,6 @@
 			}
 
 			#id_install .dl td[data-arch] small { margin-left: 3.4rem; }
-		}
-
-		/* -------- beta status tag -------- */
-		.beta-tag {
-			display: inline-flex;
-			align-items: center;
-			gap: 0.45rem;
-			padding: 0.2rem 0.6rem;
-			font-size: 11px;
-			letter-spacing: 0.12em;
-			color: #e6d6a3; /* warm amber from the skyline palette */
-			border: 1px solid rgba(230, 214, 163, 0.45);
-			background: rgba(230, 214, 163, 0.07);
-		}
-
-		.beta-tag .beta-dot {
-			display: inline-block;
-			width: 6px;
-			height: 6px;
-			background: #e6d6a3;
-			animation: cursor-blink 1.2s steps(2) infinite;
-		}
-
-		@media (prefers-reduced-motion: reduce) {
-			.beta-tag .beta-dot {
-				animation: none !important;
-			}
 		}
 
 		/* -------- boot line above the title -------- */
@@ -911,9 +884,6 @@
 
 				<!-- CTA: web app + desktop client -->
 				<div class="w-full fade-in">
-					<p class="mb-3 text-center md:text-left">
-						<span class="beta-tag"><span class="beta-dot"></span>STATUS: CURRENTLY IN TESTING</span>
-					</p>
 					<div class="cta-row flex flex-wrap gap-4 justify-center md:justify-start">
 						<a class="btn-cta btn-cta-primary" href="https://app.vineyard.run"
 							target="_blank" rel="noopener noreferrer">
@@ -934,7 +904,7 @@
 						</a>
 					</div>
 					<p class="btn-cta-note text-accent-dim text-xs mt-3 text-center md:text-left">
-						&gt; runs in your browser &mdash; or install the desktop client for macOS, Windows or Linux. things may break while we test.
+						&gt; runs in your browser &mdash; or install the desktop client for macOS, Windows or Linux.
 					</p>
 
 					<p class="mt-4 text-center md:text-left">
