@@ -63,6 +63,10 @@ for arg in "$@"; do
     esac
 done
 
+if [[ "$(uname -s)" != "Linux" ]]; then
+    die "this installer is for Linux. Use https://vineyard.run/install.sh instead."
+fi
+
 # --- what is this machine -----------------------------------------------------------------------
 case "$(uname -m)" in
     x86_64 | amd64) ARCH=x86_64 ;;
@@ -118,9 +122,20 @@ fi
 TMP="$(mktemp -d)"
 trap 'rm -rf "${TMP}"' EXIT
 
+# Resolve the latest release tag once so the package and SHA256SUMS come from the same release
+# even if a new tag is published between the two downloads.
+DOWNLOAD_BASE="${BASE}"
+RESOLVED_LATEST="$(curl -fsSLI --proto '=https' --tlsv1.2 -o /dev/null -w '%{url_effective}' "https://github.com/${REPO}/releases/latest" 2>/dev/null || true)"
+case "${RESOLVED_LATEST}" in
+    "https://github.com/${REPO}/releases/tag/"*)
+        TAG="${RESOLVED_LATEST##*/}"
+        [[ -n ${TAG} ]] && DOWNLOAD_BASE="https://github.com/${REPO}/releases/download/${TAG}"
+        ;;
+esac
+
 say "downloading ${ASSET}"
-curl -fL --proto '=https' --tlsv1.2 --retry 2 -o "${TMP}/${ASSET}" "${BASE}/${ASSET}"
-curl -fsSL --proto '=https' --tlsv1.2 -o "${TMP}/SHA256SUMS" "${BASE}/SHA256SUMS"
+curl -fL --proto '=https' --tlsv1.2 --retry 2 -o "${TMP}/${ASSET}" "${DOWNLOAD_BASE}/${ASSET}"
+curl -fsSL --proto '=https' --tlsv1.2 -o "${TMP}/SHA256SUMS" "${DOWNLOAD_BASE}/SHA256SUMS"
 
 # The line is picked by the WHOLE file name: sha256sum writes "<hash>  <name>" ("<hash> *<name>" in
 # binary mode), so the name is the second field and is compared for equality. This used to be a
@@ -190,6 +205,8 @@ START="vineyard"
 case "${METHOD}" in
     deb)
         say "installing with apt"
+        # apt's unprivileged _apt user needs traverse permission on the temporary folder.
+        chmod 755 "${TMP}"
         ${SUDO} apt-get install -y "${TMP}/${ASSET}"
         ;;
     pacman)

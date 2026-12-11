@@ -753,6 +753,11 @@
 			pointer-events: none;
 		}
 
+		#id_telemetry a {
+			pointer-events: auto;
+			user-select: text;
+		}
+
 		#id_telemetry .dot {
 			display: inline-block;
 			width: 6px;
@@ -1115,18 +1120,6 @@
 				</div>
 			</dialog>
 
-			<!--Footer-->
-			<!-- <div class="w-full pt-16 pb-6 text-sm text-center md:text-left fade-in">
-				<p class="text-white no-underline hover:no-underline">
-					COPYRIGHT©2023 VINEYARD.RUN
-					|
-					<a id="id_contact_mail" href="#">contact ~ at ~ vineyard ~ dot ~ run</a>
-				</p>
-				<script>
-					var mail_link = document.querySelector("#id_contact_mail");
-					mail_link.text = "con" + "tact@v" + "iney" + "ard." + "r" + "un"; mail_link.href = "mailto:" + mail_link.text;
-				</script>
-			</div> -->
 		</div>
 	</div>
 
@@ -1204,7 +1197,11 @@
 				// of the page's life — including on the next click, which may well have worked.
 				var say = function (word) {
 					btn.textContent = word;
-					setTimeout(function () { btn.textContent = 'COPY'; }, 1400);
+					if (btn._copyTimer) clearTimeout(btn._copyTimer);
+					btn._copyTimer = setTimeout(function () {
+						btn.textContent = 'COPY';
+						btn._copyTimer = 0;
+					}, 1400);
 				};
 				var done = function () { say('COPIED'); };
 				var failed = function () { say('COPY FAILED'); };
@@ -1219,7 +1216,12 @@
 				ta.style.opacity = '0';
 				document.body.appendChild(ta);
 				ta.select();
-				try { document.execCommand('copy'); done(); } catch (err) { failed(); }
+				try {
+					if (document.execCommand('copy')) done();
+					else failed();
+				} catch (err) {
+					failed();
+				}
 				document.body.removeChild(ta);
 			});
 		})();
