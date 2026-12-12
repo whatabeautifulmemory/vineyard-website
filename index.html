@@ -79,6 +79,9 @@
 
 		body {
 			margin: 0;
+			min-height: 100vh;
+			display: flex;
+			flex-direction: column;
 			background: #010405;
 		}
 
@@ -812,20 +815,54 @@
 			letter-spacing: 0.05em;
 		}
 
-		/* -------- fixed telemetry HUD, bottom-right -------- */
+		/* -------- telemetry footer / HUD --------
+		   In document flow by default so mobile, tablet, and short desktop windows place the
+		   copyright cleanly below the hero video instead of floating over it. On tall desktop
+		   viewports where the two-column hero fits above the fold with open water in the corner,
+		   pin it back to the bottom-right HUD position without adding a scrollbar. */
 		#id_telemetry {
-			position: fixed;
-			right: 1rem;
-			bottom: 0.75rem;
+			position: relative;
 			z-index: 40;
+			margin-top: auto;
+			padding: 0.75rem 1rem;
+			text-align: right;
 			font-size: 11px;
 			letter-spacing: 0.08em;
 			user-select: none;
-			pointer-events: none;
+		}
+
+		@media (max-width: 767px) {
+			#id_telemetry {
+				text-align: center;
+				padding: 1rem 1rem 1.25rem;
+				line-height: 1.7;
+			}
+		}
+
+		@media (max-width: 479px) {
+			#id_telemetry .telemetry-sep {
+				display: block;
+				height: 0;
+				overflow: hidden;
+			}
+		}
+
+		@media (min-width: 1280px) and (min-height: 820px) {
+			#id_telemetry {
+				position: fixed;
+				right: 1rem;
+				bottom: 0.75rem;
+				margin-top: 0;
+				padding: 0;
+				pointer-events: none;
+			}
+
+			#id_telemetry a {
+				pointer-events: auto;
+			}
 		}
 
 		#id_telemetry a {
-			pointer-events: auto;
 			user-select: text;
 		}
 
@@ -864,7 +901,7 @@
 	<canvas id="id_city_canvas"></canvas>
 	<div id="id_crt_overlay"></div>
 
-	<div class="h-screen pb-14 bg-right bg-cover">
+	<div class="flex-1 pb-8 bg-right bg-cover">
 		<div class="w-full container mx-auto p-6">
 
 			<div class="w-full flex items-center justify-between">
@@ -1210,7 +1247,7 @@
 
 	<!-- telemetry HUD -->
 	<div id="id_telemetry" class="text-accent-dim ">
-		<span class="dot"></span> COPYRIGHT © 2026 VINEYARD.RUN | <a id="id_contact_mail" href="#">contact ~ at ~ vineyard ~ dot ~ run</a>
+		<span class="dot"></span> COPYRIGHT © 2026 VINEYARD.RUN<span class="telemetry-sep"> | </span><a id="id_contact_mail" href="#">contact ~ at ~ vineyard ~ dot ~ run</a>
 		<script>
 			var mail_link = document.querySelector("#id_contact_mail");
 			var mail_addr = "con" + "tact@v" + "iney" + "ard." + "r" + "un";
