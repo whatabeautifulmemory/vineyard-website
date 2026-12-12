@@ -193,8 +193,8 @@
 			100% { opacity: 1; }
 		}
 
-		/* -------- hero screenshot: the workbench in the right column --------
-		   The screenshot is the app itself, not a device mockup: a thin violet frame and the same
+		/* -------- hero walkthrough video: the workbench in the right column --------
+		   The video is the app itself, not a device mockup: a thin violet frame and the same
 		   corner brackets as the title keep it in the page's language, while the hard shadow sits
 		   on the skyline instead of a white card. It drops below the CTA column until xl, where the
 		   hero splits into 2/5 text and 3/5 product. */
@@ -204,21 +204,92 @@
 			width: 100%;
 		}
 
-		.hero-shot img {
+		.hero-shot video {
 			display: block;
 			width: 100%;
 			height: auto;
+			aspect-ratio: 16 / 9;
 			border: 1px solid rgba(177, 151, 252, 0.65);
 			background: #06040f;
+			color-scheme: dark;
 			box-shadow: 0 0 0 4px rgba(1, 4, 5, 0.55),
 				10px 10px 0 rgba(151, 117, 250, 0.16),
 				0 0 40px rgba(151, 117, 250, 0.16);
+		}
+
+		/* Manual play overlay: shown on mobile, data-saver / slow connections, reduced-motion,
+		   or if browser autoplay is blocked, so zero video bytes load until the visitor asks. */
+		.hero-play {
+			position: absolute;
+			inset: 1px;
+			z-index: 1;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			border: 0;
+			padding: 1rem;
+			background: rgba(6, 4, 15, 0.36);
+			cursor: pointer;
+			transition: background-color .14s;
+		}
+
+		.hero-play[hidden] {
+			display: none;
+		}
+
+		.hero-play:hover {
+			background: rgba(6, 4, 15, 0.22);
+		}
+
+		.hero-play:focus-visible {
+			outline: 2px solid #b197fc;
+			outline-offset: 3px;
+		}
+
+		.hero-play-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.6rem;
+			padding: 0.7rem 1.15rem;
+			border: 1px solid #b197fc;
+			background: rgba(24, 14, 46, 0.92);
+			color: #f4efff;
+			font-size: 0.85rem;
+			letter-spacing: 0.08em;
+			box-shadow: 4px 4px 0 rgba(151, 117, 250, 0.45),
+				0 0 24px rgba(151, 117, 250, 0.28);
+			transition: transform .08s steps(2), box-shadow .08s steps(2),
+				background-color .12s, border-color .12s;
+		}
+
+		.hero-play:hover .hero-play-btn {
+			transform: translate(-1px, -1px);
+			border-color: #d0bfff;
+			background: #34205e;
+			box-shadow: 6px 6px 0 rgba(151, 117, 250, 0.55),
+				0 0 28px rgba(177, 151, 252, 0.4);
+		}
+
+		.hero-play:active .hero-play-btn {
+			transform: translate(2px, 2px);
+			box-shadow: 0 0 0 rgba(151, 117, 250, 0.45);
+		}
+
+		.hero-play-glyph {
+			color: #b197fc;
+		}
+
+		.hero-play-meta {
+			color: rgba(216, 204, 255, 0.72);
+			font-size: 0.75rem;
+			letter-spacing: 0.04em;
 		}
 
 		.hero-shot::before,
 		.hero-shot::after {
 			content: "";
 			position: absolute;
+			z-index: 2;
 			width: 26px;
 			height: 26px;
 			opacity: 0.85;
@@ -926,12 +997,26 @@
 
 			<!--Right Col-->
 			<div class="w-full xl:w-3/5 py-6 xl:pl-10">
-				<!-- 1800x1240 WebP of the sample project, captured from the app; the intrinsic
-				     dimensions are on the img so the hero does not reflow while it loads. -->
-				<figure class="hero-shot fade-in">
-					<img src="screenshot.webp" width="1800" height="1240"
-						alt="Vineyard showing the sample Kimsuky GitHub account 'choemiyang' project: an infrastructure graph, the node table and the AI agent panel."
-						fetchpriority="high" decoding="async">
+				<!-- 1920x1080 muted overview walkthrough (H.264, faststart) with a static WebP poster.
+				     preload="none" keeps mobile and data-saver visitors at zero video bytes until they
+				     tap play; desktop visits start playback once the hero fades in, play through once,
+				     and stop on the end card. -->
+				<figure class="hero-shot fade-in" id="id_hero_media">
+					<video id="id_hero_video"
+						src="overview.mp4"
+						poster="overview-poster.webp"
+						width="1920" height="1080"
+						muted playsinline controls preload="none"
+						aria-label="Vineyard overview walkthrough: installing packs from the Marketplace, running client-side plugins, pivoting across an infrastructure graph, and investigating an OSINT lead with the AI agent.">
+					</video>
+					<button type="button" class="hero-play" id="id_hero_play" hidden
+						aria-label="Play Vineyard overview video (1 minute 13 seconds, 6.9 MB)">
+						<span class="hero-play-btn">
+							<span class="hero-play-glyph" aria-hidden="true">&#9656;</span>
+							<span>PLAY OVERVIEW</span>
+							<span class="hero-play-meta">1:13</span>
+						</span>
+					</button>
 				</figure>
 			</div>
 
@@ -1137,6 +1222,78 @@
 	<script>
 		// shared motion preference
 		var REDUCE_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	</script>
+
+	<script>
+		// HERO WALKTHROUGH VIDEO.
+		//
+		// The <video> ships with preload="none" and no autoplay attribute so mobile devices,
+		// data-saver / slow connections, and reduced-motion visitors download zero video bytes
+		// until they explicitly tap Play. Desktop visits buffer in the background and start
+		// muted once the hero fades in, playing once through to the end card without looping.
+		(function () {
+			var figure = document.getElementById('id_hero_media');
+			var video = document.getElementById('id_hero_video');
+			var playBtn = document.getElementById('id_hero_play');
+			if (!figure || !video || !playBtn) return;
+
+			var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+			var saveData = !!(conn && (conn.saveData || /^(slow-2g|2g|3g)$/.test(conn.effectiveType || '')));
+			var isMobile = !!(window.matchMedia && (
+				window.matchMedia('(pointer: coarse)').matches ||
+				window.matchMedia('(max-width: 767px)').matches
+			));
+
+			function showManualOverlay() {
+				video.controls = false;
+				playBtn.hidden = false;
+			}
+
+			function startPlayback() {
+				playBtn.hidden = true;
+				video.controls = true;
+				video.muted = true;
+				video.preload = 'auto';
+				var p = video.play();
+				if (p && typeof p.catch === 'function') {
+					p.catch(function () {
+						showManualOverlay();
+					});
+				}
+			}
+
+			playBtn.addEventListener('click', startPlayback);
+			video.addEventListener('play', function () {
+				playBtn.hidden = true;
+				video.controls = true;
+			});
+
+			if (REDUCE_MOTION || saveData || isMobile) {
+				showManualOverlay();
+				return;
+			}
+
+			// Desktop: buffer while the boot line decodes, then start when the figure fades in
+			// (or once the tab becomes visible if opened in the background).
+			video.preload = 'auto';
+			var started = false;
+			function tryAutoplay() {
+				if (started) return;
+				if (document.hidden) {
+					document.addEventListener('visibilitychange', function onVis() {
+						if (document.hidden) return;
+						document.removeEventListener('visibilitychange', onVis);
+						tryAutoplay();
+					});
+					return;
+				}
+				started = true;
+				startPlayback();
+			}
+
+			figure.addEventListener('animationstart', tryAutoplay, { once: true });
+			setTimeout(tryAutoplay, 2300);
+		})();
 	</script>
 
 	<script>
